@@ -63,6 +63,16 @@ class Bounded_Confidence_Model(mesa.Model):
         self.agents.shuffle_do("Biased_assimilation")
         self.datacollector.collect(self)
 
+n = 100
+width = 10
+height = 10
+influence = 0.4
+confidence_interval = 0.5 
+
+
+model = Bounded_Confidence_Model(n, width, height, influence, confidence_interval)
+model.run_for(100)
+
 
 # Parameter Sweeping
 if __name__ == "__main__":
