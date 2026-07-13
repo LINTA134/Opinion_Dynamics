@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+import os
 
 import random
 import sys
@@ -54,9 +55,14 @@ class Bounded_Confidence_Model(mesa.Model):
         self.datacollector.collect(self)
 
     def get_result(self, folder_path=None, plot=True, result=True):
-        self.folder_path = folder_path
+        
         agent_opinion = self.datacollector.get_agent_vars_dataframe()
         agent_opinion = agent_opinion.reset_index()
+
+        # もしフォルダーが無ければ、それを作成する。
+        self.folder_path = folder_path
+        if folder_path and not os.path.exists(folder_path):
+            os.makedirs(folder_path)
 
         if plot == True:
             plt.figure(figsize=(10, 6))
@@ -73,18 +79,15 @@ class Bounded_Confidence_Model(mesa.Model):
             plt.ylabel("Opinion", fontsize=12)
             plt.grid(True, linestyle="--", alpha=0.5)
 
-            if folder_path == None:
-                opinion_plot_path = "agent_opinion.png"
-            else:
-                opinion_plot_path = self.folder_path + "agent_opinion.png"
-            plt.savefig(opinion_plot_path, dpi=600, bbox_inches="tight")
+            # plot を保存する。
+            plot_filename = "agent_opinion.png"
+            plot_path = os.path.join(self.folder_path, plot_filename) if self.folder_path else plot_filename
+            plt.savefig(plot_path, dpi=600, bbox_inches="tight")
         
         if result == True:
-            if folder_path == None:
-                opinion_data_path = "agent_opinion.csv"
-            else:
-                opinion_data_path = self.folder_path + "agent_opinion.csv"
-            agent_opinion.to_csv(opinion_data_path)
+            agent_filename = "agent_opinion.csv"
+            agent_data_path = os.path.join(folder_path, agent_filename) if folder_path else agent_filename
+            agent_opinion.to_csv(agent_data_path, index=False)
 
 
 influence = 0.4
