@@ -5,28 +5,22 @@ import random
 import sys
 
 import mesa
-from mesa.space import CellAgent, OrthogonalMooreGrid
 
 import seaborn as sns
 import matplotlib.pyplot as plt
-from mesa.visualization import SolaraViz, SpaceRenderer, Slider, make_plot_component
-from mesa.visualization.components import AgentPortrayalStyle
 
 
 # エージェントの設定
-class Agent(CellAgent):
-    def __init__(self, model, cell, influence, confidence_interval):
+class Agent(mesa.Agent):
+    def __init__(self, model, influence, confidence_interval):
         super().__init__(model)
-        self.cell = cell
-
         self.influence = influence
         self.confidence_interval = confidence_interval
         self.opinion = random.uniform(-1.0, 1.0)
 
     def Biased_assimilation(self):
-        cell_mates = [agent for a in self.cell.agents if a is not self]
+        other_agent = self.random.choice(self.model.agents)
         # 意見の違いが cofidence_interval よりも大きいエージェントは影響力を持たない
-        other_agent = self.random.choice(cell_mates)
         if abs(other_agent.opinion - self.opinion) < self.confidence_interval:
             self.opinion += self.influence * (other_agent.opinion - self.opinion)
             other_agent.opinion += self.influence * (self.opinion - other_agent.opinion)
@@ -39,22 +33,18 @@ class Bounded_Confidence_Model(mesa.Model):
         # モデルのパラメーター
         self.influence = influence
         self.confidence_interval = confidence_interval
-        self.width = width
-        self.height = height
 
         # エージェントの生成
         self.num_agents = n
-        self.grid = OrthogonalMooreGrid((width, height), torus=True, random=self.random)
 
         Agent.create_agents(
             model = self,
             n = self.num_agents,
-            cell = self.random.choices(self.grid.all_cells.cells, k=self.num_agents),
             influence = self.influence,
             confidence_interval = self.confidence_interval)
 
         # データの収集設定
-        self.datacollector = DataCollector(
+        self.datacollector = mesa.DataCollector(
             model_reporters={"Mean_Opinion": lambda mdl : np.mean([agt.opinion for agt in mdl.agents])},
             agent_reporters={"Opinion": "opinion"})
         self.datacollector.collect(self)
@@ -73,6 +63,7 @@ model = Bounded_Confidence_Model(n, width, height, influence, confidence_interva
 model.run_for(100)
 opinion = model.datacollector.get_model_vars_dataframe()
 print(opinion.head())
+print(opinion)
 
 
 """
