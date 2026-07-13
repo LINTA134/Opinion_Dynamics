@@ -27,8 +27,8 @@ class Agent(mesa.Agent):
 
 # モデルの設定
 class Bounded_Confidence_Model(mesa.Model):
-    def __init__(self, n, width, height, influence, confidence_interval, seed=None):
-        super().__init__(seed=seed)
+    def __init__(self, influence, confidence_interval, n=100):
+        super().__init__()
 
         # モデルのパラメーター
         self.influence = influence
@@ -53,18 +53,47 @@ class Bounded_Confidence_Model(mesa.Model):
         self.agents.shuffle_do("Biased_assimilation")
         self.datacollector.collect(self)
 
-n = 100
-width = 10
-height = 10
+    def get_result(self, folder_path=None, plot=True, result=True):
+        self.folder_path = folder_path
+        agent_opinion = self.datacollector.get_agent_vars_dataframe()
+        agent_opinion = agent_opinion.reset_index()
+
+        if plot == True:
+            plt.figure(figsize=(10, 6))
+            sns.lineplot(
+            data=agent_opinion, 
+            x="Step", 
+            y="Opinion", 
+            hue="AgentID", 
+            legend=False, 
+            alpha=0.5)
+        
+            plt.title("Bounded Confidence Model: Opinion Trajectory", fontsize=14) 
+            plt.xlabel("Step", fontsize=12)
+            plt.ylabel("Opinion", fontsize=12)
+            plt.grid(True, linestyle="--", alpha=0.5)
+
+            if folder_path == None:
+                opinion_plot_path = "agent_opinion.png"
+            else:
+                opinion_plot_path = self.folder_path + "agent_opinion.png"
+            plt.savefig(opinion_plot_path, dpi=600, bbox_inches="tight")
+        
+        if result == True:
+            if folder_path == None:
+                opinion_data_path = "agent_opinion.csv"
+            else:
+                opinion_data_path = self.folder_path + "agent_opinion.csv"
+            agent_opinion.to_csv(opinion_data_path)
+
+
 influence = 0.4
 confidence_interval = 0.5 
+folder_path = "/Users/さくめい/OneDrive/ドキュメント/プログラミング/Opinion_Dynamics/Result/"
 
-model = Bounded_Confidence_Model(n, width, height, influence, confidence_interval)
+model = Bounded_Confidence_Model(influence, confidence_interval)
 model.run_for(100)
-opinion = model.datacollector.get_model_vars_dataframe()
-print(opinion.head())
-print(opinion)
-
+model.get_result(folder_path)
 
 """
 # Parameter Sweeping
