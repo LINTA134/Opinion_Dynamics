@@ -3,8 +3,6 @@ import pandas as pd
 import os
 
 import random
-import sys
-
 import mesa
 
 import seaborn as sns
@@ -64,6 +62,7 @@ class Bounded_Confidence_Model(mesa.Model):
         if folder_path and not os.path.exists(folder_path):
             os.makedirs(folder_path)
 
+        # プロットを作成して、保存する
         if plot == True:
             plt.figure(figsize=(10, 6))
             sns.lineplot(
@@ -84,46 +83,17 @@ class Bounded_Confidence_Model(mesa.Model):
             plot_path = os.path.join(self.folder_path, plot_filename) if self.folder_path else plot_filename
             plt.savefig(plot_path, dpi=600, bbox_inches="tight")
         
+        # 結果を保存する
         if result == True:
             agent_filename = "agent_opinion.csv"
             agent_data_path = os.path.join(folder_path, agent_filename) if folder_path else agent_filename
             agent_opinion.to_csv(agent_data_path, index=False)
 
-
-influence = 0.4
-confidence_interval = 0.5 
-folder_path = "/Users/さくめい/OneDrive/ドキュメント/プログラミング/Opinion_Dynamics/Result/"
-
-model = Bounded_Confidence_Model(influence, confidence_interval)
-model.run_for(100)
-model.get_result(folder_path)
-
-"""
-# Parameter Sweeping
 if __name__ == "__main__":
+    influence = 0.4
+    confidence_interval = 0.5 
+    folder_path = "/Users/さくめい/OneDrive/ドキュメント/プログラミング/Opinion_Dynamics/Result/"
 
-    # 同じ設定で３回繰り返す
-    rng = np.random.default_rng(42)
-    seed_values = rng.integers(0, sys.maxsize, size=(3,))
-
-    # 探索するパラメーターの設定
-    params = {
-        "n": 20,
-        "width": 10,
-        "height": 10,
-        "influence": 0.4,
-        "confidence_interval": 0.5
-        # "confidence_interval": range(0.25, 1.0, 0.25)
-        }
-
-    # Parameter Sweeping の実行
-    result = mesa.batch_run(
-        Bounded_Confidence_Model,
-        parameters=params,
-        rng=seed_values.tolist(),
-        max_steps=1000,
-        number_processes=None,
-        # 最終ステップのみ記録
-        data_collection_period=-1,
-        display_progress=True)
-"""
+    model = Bounded_Confidence_Model(influence, confidence_interval)
+    model.run_for(100)
+    model.get_result(folder_path)
