@@ -5,7 +5,7 @@ import random
 import sys
 
 import mesa
-from mesa.discrete_space import CellAgent, OrthogonalMooreGrid
+from mesa.space import CellAgent, OrthogonalMooreGrid
 
 import seaborn as sns
 import matplotlib.pyplot as plt
@@ -69,11 +69,13 @@ height = 10
 influence = 0.4
 confidence_interval = 0.5 
 
-
 model = Bounded_Confidence_Model(n, width, height, influence, confidence_interval)
 model.run_for(100)
+opinion = model.datacollector.get_model_vars_dataframe()
+print(opinion.head())
 
 
+"""
 # Parameter Sweeping
 if __name__ == "__main__":
 
@@ -101,3 +103,4 @@ if __name__ == "__main__":
         # 最終ステップのみ記録
         data_collection_period=-1,
         display_progress=True)
+"""
