@@ -1,16 +1,11 @@
 import numpy as np
 import pandas as pd
-import sys
 import mesa
 
 import Bounded_Confidence as bd
 
 # Parameter Sweeping
 if __name__ == "__main__":
-
-    # 同じ設定で３回繰り返す
-    rng = np.random.default_rng(42)
-    seed_values = rng.integers(0, sys.maxsize, size=(3,))
 
     # 探索するパラメーターの設定
     params = {
@@ -24,7 +19,7 @@ if __name__ == "__main__":
     result = mesa.batch_run(
         bd.Bounded_Confidence_Model,
         parameters=params,
-        rng=seed_values.tolist(),
+        iterations=3,
         max_steps=10,
         number_processes=None,
         # 最終ステップのみ記録

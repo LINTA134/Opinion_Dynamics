@@ -26,8 +26,8 @@ class Agent(mesa.Agent):
 
 # モデルの設定
 class Bounded_Confidence_Model(mesa.Model):
-    def __init__(self, influence, confidence_interval, n=100):
-        super().__init__()
+    def __init__(self, influence, confidence_interval, n=100, seed=None):
+        super().__init__(seed=seed)
 
         # モデルのパラメーター
         self.influence = influence
